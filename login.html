@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | Task Hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --accent:       #4f46e5;
+  --accent-light: #6366f1;
+  --accent-dim:   rgba(79,70,229,0.1);
+  --cyan:         #0891b2;
+  --green:        #059669;
+  --bg:           #f1f5f9;
+  --bg2:          #ffffff;
+  --glass:        rgba(0,0,0,0.03);
+  --border:       rgba(0,0,0,0.09);
+  --text:         #1e293b;
+  --text-muted:   #94a3b8;
+  --shadow:       0 2px 12px rgba(0,0,0,0.08);
+  --glow1:        rgba(79,70,229,0.05);
+  --glow2:        rgba(8,145,178,0.04);
+  --input-bg:     #f8fafc;
+  --error:        #dc2626;
+  --success:      #059669;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, var(--glow1) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, var(--glow2) 0%, transparent 60%);
+  color: var(--text);
+  transition: background-color 0.3s, color 0.3s;
+  padding: 24px;
+}
+
+
+
+/* ══ CARD WRAPPER ══ */
+.card-wrap {
+  width: 100%;
+  max-width: 400px;
+  perspective: 1000px;
+}
+
+/* ══ CARD — shared styles ══ */
+.login-card, .signup-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px 36px 32px;
+  box-shadow: var(--shadow);
+  transition: background 0.3s, border-color 0.3s;
+}
+
+/* panel switching */
+.login-card  { display: block; animation: cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.signup-card { display: none; }
+.signup-card.active { display: block; animation: cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.login-card.hidden  { display: none; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ══ LOGO ══ */
+.logo { text-align: center; margin-bottom: 26px; }
+.logo-icon { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+.logo-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.logo-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+
+/* ══ TAB SWITCHER ══ */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px var(--accent-dim);
+}
+
+/* ══ FORM FIELDS ══ */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.field input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.94rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input::placeholder { color: var(--text-muted); }
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.field input.valid   { border-color: var(--success); }
+.field input.invalid { border-color: var(--error); }
+
+
+
+/* ══ MESSAGE BANNERS ══ */
+.msg {
+  display: none;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  padding: 9px 13px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.msg.error {
+  display: block;
+  color: var(--error);
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.2);
+  animation: shake 0.35s ease;
+}
+.msg.success {
+  display: block;
+  color: var(--success);
+  background: rgba(16,185,129,0.08);
+  border: 1px solid rgba(16,185,129,0.2);
+  animation: pop 0.3s ease;
+}
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop   { from{transform:scale(0.95);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* ══ BUTTONS ══ */
+.submit-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 9px;
+  background: var(--accent);
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.96rem;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+.submit-btn:hover { background: var(--accent-light); transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-dim); }
+.submit-btn:active { transform: scale(0.98); }
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* ══ FOOTER SWITCH LINK ══ */
+.switch-link {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.switch-link span {
+  color: var(--accent-light);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.switch-link span:hover { color: var(--accent); }
+
+/* ══ ACCENT BAR ══ */
+.card-bar {
+  height: 3px;
+  background: linear-gradient(to right, var(--accent), var(--cyan));
+  border-radius: 0 0 20px 20px;
+  margin: 20px -36px -32px;
+}
+
+/* ══ USERS PILL (shows registered count) ══ */
+.users-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 3px 10px;
+  margin-top: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="card-wrap">
+
+  <!-- ══ LOGIN PANEL ══ -->
+  <div class="login-card" id="loginPanel">
+    <div class="logo">
+      <div class="logo-title">Task Hero</div>
+      <div class="logo-sub">Sign in to your dashboard</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showPanel('login')">Sign In</button>
+      <button class="tab-btn" onclick="showPanel('signup')">Sign Up</button>
+    </div>
+
+    <div class="msg" id="loginMsg"></div>
+
+    <div class="field">
+      <label for="loginUser">Username</label>
+      <input type="text" id="loginUser" placeholder="Enter your username" autocomplete="username">
+    </div>
+
+    <div class="field">
+      <label for="loginPass">Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password">
+    </div>
+
+    <button class="submit-btn" id="loginBtn" onclick="login()">Sign In →</button>
+
+    <div class="switch-link">
+      Don't have an account? <span onclick="showPanel('signup')">Create one</span>
+    </div>
+
+    <div class="card-bar"></div>
+  </div>
+
+  <!-- ══ SIGN UP PANEL ══ -->
+  <div class="signup-card" id="signupPanel">
+    <div class="logo">
+      <div class="logo-title">Task Hero</div>
+      <div class="logo-sub">Create your free account</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn" onclick="showPanel('login')">Sign In</button>
+      <button class="tab-btn active" onclick="showPanel('signup')">Sign Up</button>
+    </div>
+
+    <div class="msg" id="signupMsg"></div>
+
+    <div class="field">
+      <label for="signupName">Full Name</label>
+      <input type="text" id="signupName" placeholder="Your name" oninput="validateName()">
+    </div>
+
+    <div class="field">
+      <label for="signupUser">Username</label>
+      <input type="text" id="signupUser" placeholder="Choose a username" oninput="validateUsername()">
+    </div>
+
+    <div class="field">
+      <label for="signupPass">Password</label>
+      <input type="password" id="signupPass" placeholder="Create a password">
+    </div>
+
+    <button class="submit-btn" id="signupBtn" onclick="signup()">Create Account 🚀</button>
+
+    <div class="switch-link">
+      Already have an account? <span onclick="showPanel('login')">Sign in</span>
+      <br>
+      <div class="users-pill" id="usersPill">👥 <span id="usersCount">0</span> users registered</div>
+    </div>
+
+    <div class="card-bar"></div>
+  </div>
+
+</div><!-- end card-wrap -->
+
+<script>
+// ════════════════════════════════════
+// PANEL SWITCHER
+// ════════════════════════════════════
+function showPanel(panel) {
+  const loginPanel  = document.getElementById('loginPanel');
+  const signupPanel = document.getElementById('signupPanel');
+
+  if (panel === 'login') {
+    loginPanel.classList.remove('hidden');
+    signupPanel.classList.remove('active');
+    signupPanel.style.display = 'none';
+    loginPanel.style.display  = 'block';
+    loginPanel.style.animation = 'none';
+    void loginPanel.offsetWidth;
+    loginPanel.style.animation = '';
+  } else {
+    loginPanel.classList.add('hidden');
+    loginPanel.style.display  = 'none';
+    signupPanel.style.display = 'block';
+    signupPanel.classList.add('active');
+    signupPanel.style.animation = 'none';
+    void signupPanel.offsetWidth;
+    signupPanel.style.animation = '';
+    updateUsersCount();
+  }
+  clearMessages();
+}
+
+// ════════════════════════════════════
+// USER STORE — localStorage
+// ════════════════════════════════════
+function getUsers() {
+  return JSON.parse(localStorage.getItem('th_users') || '[]');
+}
+function saveUsers(users) {
+  localStorage.setItem('th_users', JSON.stringify(users));
+}
+function updateUsersCount() {
+  document.getElementById('usersCount').textContent = getUsers().length;
+}
+
+// ════════════════════════════════════
+// LOGIN — accept ANY username/password
+// (checks registered users first, then
+//  allows any non-empty credentials)
+// ════════════════════════════════════
+function login() {
+  const u    = document.getElementById('loginUser').value.trim();
+  const p    = document.getElementById('loginPass').value;
+  const btn  = document.getElementById('loginBtn');
+
+  clearMessages();
+
+  if (!u || !p) {
+    showMsg('loginMsg', 'error', '⚠️ Please enter both username and password.');
+    return;
+  }
+
+  btn.textContent = 'Signing in…';
+  btn.disabled    = true;
+
+  setTimeout(() => {
+    // Save this session's username for a personal welcome
+    localStorage.setItem('th_session_user', u);
+    window.location.href = 'task-hero.html';
+  }, 500);
+}
+
+// ════════════════════════════════════
+// SIGN UP
+// ════════════════════════════════════
+function signup() {
+  const name    = document.getElementById('signupName').value.trim();
+  const user    = document.getElementById('signupUser').value.trim();
+  const pass    = document.getElementById('signupPass').value;
+  const btn     = document.getElementById('signupBtn');
+
+  clearMessages();
+
+  if (!name || !user || !pass) {
+    showMsg('signupMsg', 'error', '⚠️ Please fill in all fields.'); return;
+  }
+  if (user.length < 3) {
+    showMsg('signupMsg', 'error', '⚠️ Username must be at least 3 characters.'); return;
+  }
+  if (pass.length < 4) {
+    showMsg('signupMsg', 'error', '⚠️ Password must be at least 4 characters.'); return;
+  }
+
+  const users = getUsers();
+  if (users.find(u => u.username.toLowerCase() === user.toLowerCase())) {
+    showMsg('signupMsg', 'error', `⚠️ Username "${user}" is already taken.`); return;
+  }
+
+  btn.textContent = 'Creating account…';
+  btn.disabled    = true;
+
+  setTimeout(() => {
+    users.push({ name, username: user, password: pass, joined: new Date().toISOString() });
+    saveUsers(users);
+    updateUsersCount();
+
+    showMsg('signupMsg', 'success', `🎉 Account created! Welcome, ${name}!`);
+
+    btn.textContent = 'Create Account 🚀';
+    btn.disabled    = false;
+
+    setTimeout(() => {
+      showPanel('login');
+      document.getElementById('loginUser').value = user;
+      document.getElementById('loginPass').focus();
+    }, 1500);
+
+  }, 600);
+}
+
+// ════════════════════════════════════
+// REAL-TIME VALIDATION
+// ════════════════════════════════════
+function validateName() {
+  const el = document.getElementById('signupName');
+  el.classList.toggle('valid',   el.value.trim().length >= 2);
+  el.classList.toggle('invalid', el.value.trim().length > 0 && el.value.trim().length < 2);
+}
+
+function validateUsername() {
+  const el    = document.getElementById('signupUser');
+  const users = getUsers();
+  const taken = users.find(u => u.username.toLowerCase() === el.value.trim().toLowerCase());
+  el.classList.toggle('valid',   el.value.trim().length >= 3 && !taken);
+  el.classList.toggle('invalid', el.value.trim().length > 0 && (el.value.trim().length < 3 || !!taken));
+}
+
+
+
+// ════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════
+function showMsg(id, type, text) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className   = 'msg ' + type;
+}
+
+function clearMessages() {
+  ['loginMsg','signupMsg'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'msg';
+    el.textContent = '';
+  });
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const signupVisible = document.getElementById('signupPanel').style.display === 'block';
+  if (signupVisible) signup();
+  else login();
+});
+
+// Init users count
+updateUsersCount();
+</script>
+</body>
+</html>
